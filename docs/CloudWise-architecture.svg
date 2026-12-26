@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="900" viewBox="0 0 1400 900" role="img" aria-labelledby="title desc">
+  <title id="title">CloudWise project architecture</title>
+  <desc id="desc">Architecture diagram showing a browser client hosted on Vercel, Next.js pages and API route handlers, workload validation and deterministic estimates, Prisma, and Neon PostgreSQL.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#081423"/><stop offset="1" stop-color="#102b3e"/></linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#42e8c5"/><stop offset="1" stop-color="#2ba7db"/></linearGradient>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1 1 11 6 1 11Z" fill="#65d9d0"/></marker>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#000" flood-opacity=".22"/></filter>
+    <style>
+      .title{font:700 43px Inter,Segoe UI,Arial,sans-serif;fill:#f4fbff}.sub{font:400 18px Inter,Segoe UI,Arial,sans-serif;fill:#a8c3d1}.section{font:700 15px Inter,Segoe UI,Arial,sans-serif;letter-spacing:2px;fill:#77dace}.label{font:700 22px Inter,Segoe UI,Arial,sans-serif;fill:#f2f8fb}.body{font:400 15px Inter,Segoe UI,Arial,sans-serif;fill:#b5cbd5}.tiny{font:600 13px Inter,Segoe UI,Arial,sans-serif;fill:#8daab8}.box{fill:#122b3d;stroke:#2d5266;stroke-width:1.5}.inner{fill:#102438;stroke:#31576b;stroke-width:1.2}.flow{fill:none;stroke:#65d9d0;stroke-width:3;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect width="1400" height="900" rx="28" fill="url(#bg)"/>
+  <circle cx="1270" cy="115" r="170" fill="#1f7d86" opacity=".08"/><circle cx="110" cy="820" r="220" fill="#3486b2" opacity=".07"/>
+  <text x="80" y="92" class="title">CloudWise Architecture</text>
+  <text x="82" y="128" class="sub">Cloud cost estimation · deployment recommendations · scenario planning</text>
+  <rect x="80" y="164" width="1240" height="660" rx="24" fill="none" stroke="#286077" stroke-width="1.5" stroke-dasharray="8 8"/>
+  <rect x="100" y="144" width="200" height="34" rx="17" fill="#12374a"/><text x="121" y="167" class="section">VERCEL RUNTIME</text>
+
+  <text x="130" y="225" class="section">CLIENT</text>
+  <g filter="url(#shadow)"><rect x="130" y="250" width="270" height="150" rx="18" class="box"/></g>
+  <rect x="153" y="274" width="48" height="38" rx="6" fill="none" stroke="url(#accent)" stroke-width="3"/><path d="M153 322h48m-24-10v10" fill="none" stroke="#58cfca" stroke-width="3" stroke-linecap="round"/>
+  <text x="220" y="290" class="label">Browser UI</text><text x="220" y="318" class="body">Next.js pages</text><text x="155" y="361" class="tiny">Workload · costs · elasticity</text><text x="155" y="382" class="tiny">Scenarios · reports · dashboard</text>
+
+  <text x="480" y="225" class="section">APPLICATION LAYER</text>
+  <g filter="url(#shadow)"><rect x="480" y="250" width="370" height="150" rx="18" class="box"/></g>
+  <rect x="506" y="275" width="56" height="56" rx="14" fill="#143d4d"/><text x="521" y="311" font-family="Segoe UI,Arial" font-size="26" font-weight="700" fill="#55dec8">N</text>
+  <text x="584" y="290" class="label">Next.js App Router</text><text x="584" y="319" class="body">TypeScript · server routes</text><text x="508" y="366" class="tiny">Pages render the CloudWise experience</text><text x="508" y="386" class="tiny">API routes handle estimates and scenarios</text>
+
+  <text x="930" y="225" class="section">DATA SERVICES</text>
+  <g filter="url(#shadow)"><rect x="930" y="250" width="340" height="150" rx="18" class="box"/></g>
+  <ellipse cx="976" cy="292" rx="25" ry="10" fill="#143c4e" stroke="#4dd5c4" stroke-width="2"/><path d="M951 292v35c0 6 11 11 25 11s25-5 25-11v-35m-50 17c0 6 11 11 25 11s25-5 25-11" fill="#143c4e" stroke="#4dd5c4" stroke-width="2"/>
+  <text x="1020" y="290" class="label">Neon PostgreSQL</text><text x="1020" y="319" class="body">Scenario persistence</text><text x="957" y="366" class="tiny">Workload + estimate result JSON</text><text x="957" y="386" class="tiny">Managed database · direct connection</text>
+
+  <path d="M400 325h72" class="flow"/><text x="408" y="306" class="tiny">HTTPS</text>
+  <path d="M850 325h72" class="flow"/><text x="857" y="306" class="tiny">Prisma ORM</text>
+
+  <rect x="130" y="458" width="1140" height="1" fill="#264a5c"/>
+  <text x="130" y="505" class="section">API ROUTES</text>
+  <g filter="url(#shadow)"><rect x="130" y="530" width="330" height="180" rx="18" class="inner"/><rect x="490" y="530" width="330" height="180" rx="18" class="inner"/><rect x="850" y="530" width="420" height="180" rx="18" class="inner"/></g>
+  <rect x="154" y="554" width="74" height="25" rx="12" fill="#123c48"/><text x="168" y="572" class="tiny" fill="#65e0c9">POST</text>
+  <text x="154" y="615" class="label">Estimate API</text><text x="154" y="643" class="body">/api/estimate</text><text x="154" y="678" class="tiny">Validate workload · calculate costs</text>
+  <rect x="514" y="554" width="94" height="25" rx="12" fill="#123c48"/><text x="527" y="572" class="tiny">CRUD</text>
+  <text x="514" y="615" class="label">Scenario API</text><text x="514" y="643" class="body">/api/scenarios · /[id]</text><text x="514" y="678" class="tiny">Create · list · update · delete</text>
+  <rect x="874" y="554" width="100" height="25" rx="12" fill="#123c48"/><text x="887" y="572" class="tiny">GET</text>
+  <text x="874" y="615" class="label">Health API</text><text x="874" y="643" class="body">/api/health</text><text x="874" y="678" class="tiny">Database check · roll number · problem · commit</text>
+
+  <path d="M295 400v124" class="flow"/><path d="M655 400v124" class="flow"/><path d="M1060 400v124" class="flow"/>
+  <rect x="130" y="752" width="1140" height="48" rx="14" fill="#102a3a" stroke="#24495d"/>
+  <circle cx="158" cy="776" r="7" fill="#4cddc5"/><text x="178" y="782" class="body">Deterministic estimate engine</text>
+  <circle cx="472" cy="776" r="7" fill="#4cddc5"/><text x="492" y="782" class="body">Zod request validation</text>
+  <circle cx="735" cy="776" r="7" fill="#4cddc5"/><text x="755" y="782" class="body">Prisma database access</text>
+  <circle cx="1000" cy="776" r="7" fill="#4cddc5"/><text x="1020" y="782" class="body">Vercel deployment</text>
+  <text x="80" y="865" class="tiny">CloudWise · ABES Cloud Hackathon 2026 · Problem 2</text>
+</svg>
