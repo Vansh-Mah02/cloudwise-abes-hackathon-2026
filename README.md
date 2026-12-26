@@ -79,7 +79,7 @@ Estimate request shape:
 }
 ```
 
-`hourlyTraffic` must contain 24 finite, non-negative requests-per-second values. APIs return `400` for invalid input, `404` for missing scenarios, and `503` when Neon is unavailable.
+`hourlyTraffic` must contain 24 finite, non-negative requests-per-second values. APIs return `400` for invalid input, `404` for missing scenarios, and `503` when Neon is unavailable. Scenario and health calls retry transient database connection failures once.
 
 ## Calculation rules
 
@@ -101,6 +101,7 @@ Deploy from the repository root with the Vercel CLI or a connected Git repositor
 - `DATABASE_URL_UNPOOLED` — Neon direct connection URL used by Prisma
 - `ROLL_NUMBER` — hackathon roll number
 - `NEXT_PUBLIC_APP_URL` — deployed app URL
+- `COMMIT_HASH` — optional fallback commit SHA for CLI deployments not connected to Git; Git-connected Vercel deployments provide `VERCEL_GIT_COMMIT_SHA`
 - `AI_API_KEY` — optional
 
 Vercel system environment variables supply the deployment commit SHA to `/api/health` when available. Run `npm run db:deploy` as part of deployment setup so the production Neon database has the committed schema.

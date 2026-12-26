@@ -3,6 +3,7 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { estimateWorkload } from "@/lib/estimate";
 import { createScenarioSchema } from "@/lib/validation";
+import { withDatabaseRetry } from "@/lib/db-operation";
 
 export const runtime = "nodejs";
 
@@ -13,7 +14,7 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "limit must be an integer from 1 to 100." }, { status: 400 });
   }
   try {
-    const scenarios = await prisma.scenario.findMany({ orderBy: { updatedAt: "desc" }, take: requestedLimit });
+    const scenarios = await withDatabaseRetry(() => prisma.scenario.findMany({ orderBy: { updatedAt: "desc" }, take: requestedLimit }));
     return NextResponse.json({ scenarios });
   } catch {
     return NextResponse.json({ error: "Unable to retrieve scenarios." }, { status: 503 });
@@ -33,12 +34,12 @@ export async function POST(request: Request) {
   }
   const workload = parsed.data.workload;
   try {
-    const scenario = await prisma.scenario.create({ data: {
+    const scenario = await withDatabaseRetry(() => prisma.scenario.create({ data: {
       name: parsed.data.name ?? workload.applicationName,
       applicationName: workload.applicationName,
       workload: workload as unknown as Prisma.InputJsonValue,
       results: estimateWorkload(workload) as unknown as Prisma.InputJsonValue,
-    } });
+    } }));
     return NextResponse.json({ scenario }, { status: 201 });
   } catch {
     return NextResponse.json({ error: "Unable to save scenario." }, { status: 503 });

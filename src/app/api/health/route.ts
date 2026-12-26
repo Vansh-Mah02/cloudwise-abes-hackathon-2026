@@ -1,13 +1,14 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { withDatabaseRetry } from "@/lib/db-operation";
 
 export const runtime = "nodejs";
 
 export async function GET() {
   const rollNumber = process.env.ROLL_NUMBER || null;
-  const commitHash = process.env.VERCEL_GIT_COMMIT_SHA || process.env.GITHUB_SHA || null;
+  const commitHash = process.env.VERCEL_GIT_COMMIT_SHA || process.env.GITHUB_SHA || process.env.COMMIT_HASH || null;
   try {
-    await prisma.$queryRaw`SELECT 1`;
+    await withDatabaseRetry(() => prisma.$queryRaw`SELECT 1`);
     return NextResponse.json({
       status: "ok",
       database: "connected",
