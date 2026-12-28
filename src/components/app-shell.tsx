@@ -29,7 +29,7 @@ function Brand() {
   </Link>;
 }
 
-function SidebarContent({ close }: { close?: () => void }) {
+function SidebarContent({ close, onLogout }: { close?: () => void; onLogout?: () => void }) {
   const pathname = usePathname();
   return <div className="flex h-full flex-col px-4 py-6">
     <div className="mb-10 flex items-center justify-between"><Brand />{close && <button onClick={close} className="rounded-lg p-2 text-indigo-100/60 hover:bg-white/10" aria-label="Close menu"><X size={19} /></button>}</div>
@@ -49,9 +49,9 @@ function SidebarContent({ close }: { close?: () => void }) {
       <div className="flex items-center justify-between border-t border-white/[.08] pt-3 text-[10px] text-indigo-100/45"><span>Environment</span><span className="flex items-center gap-1.5 text-emerald-200"><i className="h-1.5 w-1.5 rounded-full bg-emerald-300" /> Neon connected</span></div>
     </div>
     <div className="mt-auto pt-7">
-      <button className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left hover:bg-white/[.06]" aria-label="Account menu">
+      <button onClick={onLogout} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left hover:bg-white/[.06]" aria-label="Sign out of CloudWise">
         <span className="grid h-9 w-9 place-items-center rounded-xl bg-[#7568e8] text-xs font-bold text-white">CW</span>
-        <span className="min-w-0 flex-1"><span className="block truncate text-xs font-semibold text-white">CloudWise workspace</span><span className="block text-[10px] text-indigo-200/50">ABES · Student project</span></span><ChevronDown size={15} className="text-indigo-200/45" />
+        <span className="min-w-0 flex-1"><span className="block truncate text-xs font-semibold text-white">CloudWise demo</span><span className="block text-[10px] text-indigo-200/60">Sign out</span></span><ChevronDown size={15} className="rotate-180 text-indigo-200/45" />
       </button>
     </div>
   </div>;
@@ -59,13 +59,24 @@ function SidebarContent({ close }: { close?: () => void }) {
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const pathname = usePathname();
+  if (pathname === "/login") return children;
+
+  async function logout() {
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+    } finally {
+      window.location.replace("/login");
+    }
+  }
+
   return <div className="min-h-screen lg:flex">
     <aside className="sidebar-pattern relative hidden w-[252px] shrink-0 overflow-hidden bg-[#111a36] lg:fixed lg:inset-y-0 lg:left-0 lg:z-20 lg:block">
       <div className="pointer-events-none absolute -right-24 -top-28 h-72 w-72 rounded-full bg-indigo-500/10 blur-3xl" />
-      <SidebarContent />
+      <SidebarContent onLogout={logout} />
       <div className="absolute bottom-0 right-0 top-0 w-px bg-white/[.045]" />
     </aside>
-    {mobileOpen && <div className="fixed inset-0 z-50 bg-[#0d1530]/50 lg:hidden" onClick={() => setMobileOpen(false)}><aside className="sidebar-pattern h-full w-[285px] bg-[#111a36] shadow-2xl" onClick={(event) => event.stopPropagation()}><SidebarContent close={() => setMobileOpen(false)} /></aside></div>}
+    {mobileOpen && <div className="fixed inset-0 z-50 bg-[#0d1530]/50 lg:hidden" onClick={() => setMobileOpen(false)}><aside className="sidebar-pattern h-full w-[285px] bg-[#111a36] shadow-2xl" onClick={(event) => event.stopPropagation()}><SidebarContent close={() => setMobileOpen(false)} onLogout={logout} /></aside></div>}
     <div className="min-w-0 flex-1 lg:ml-[252px]">
       <header className="sticky top-0 z-10 flex h-[68px] items-center justify-between border-b border-[#e9edf5] bg-white/90 px-4 backdrop-blur-xl sm:px-7 lg:px-10">
         <div className="flex items-center gap-3"><button className="rounded-xl border border-[#e7eaf1] p-2 text-[#4b5876] lg:hidden" onClick={() => setMobileOpen(true)} aria-label="Open menu"><Menu size={19} /></button><div className="hidden items-center gap-2 text-xs text-[#8a94a9] sm:flex"><span>CloudWise</span><span>/</span><span className="font-semibold text-[#26314c]">ABES Workspace</span></div><div className="text-xs font-semibold text-[#26314c] sm:hidden">CloudWise</div></div>
