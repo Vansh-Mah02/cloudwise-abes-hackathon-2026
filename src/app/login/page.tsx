@@ -1,7 +1,17 @@
 "use client";
 
 import { type FormEvent, useState } from "react";
-import { Cloud, Eye, EyeOff, LockKeyhole } from "lucide-react";
+import { ArrowRight, Cloud, Eye, EyeOff, ShieldCheck } from "lucide-react";
+
+const hourlyDemand = [22, 18, 15, 14, 16, 24, 38, 55, 68, 74, 78, 81, 84, 80, 77, 79, 83, 88, 72, 58, 46, 38, 30, 25];
+const provisioned = hourlyDemand.map((_, hour) => {
+  const blockStart = Math.floor(hour / 4) * 4;
+  const peak = Math.max(...hourlyDemand.slice(blockStart, blockStart + 4));
+  return Math.min(100, Math.ceil(peak / 10) * 10 + 6);
+});
+
+const inputClass =
+  "h-12 w-full rounded-lg border border-[#dfe4ee] bg-[#ffffff] px-4 text-sm text-[#17213b] outline-none transition placeholder:text-[#9aa4b7] hover:border-[#c9d0de] focus:border-[#6e5af0] focus:ring-4 focus:ring-[#6e5af0]/12";
 
 export default function LoginPage() {
   const [username, setUsername] = useState("");
@@ -36,47 +46,153 @@ export default function LoginPage() {
     }
   }
 
-  return <main className="relative grid min-h-screen overflow-hidden bg-[#101735] px-5 py-10 text-white lg:grid-cols-[1.1fr_.9fr] lg:px-16">
-    <div className="pointer-events-none absolute -left-40 -top-48 h-[520px] w-[520px] rounded-full bg-indigo-500/15 blur-3xl" />
-    <section className="relative z-10 flex flex-col justify-between py-2 lg:py-7">
-      <a href="/login" className="flex w-fit items-center gap-3" aria-label="CloudWise evaluator sign in">
-        <span className="grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br from-[#8775ff] to-[#4b5fe5]"><Cloud size={23} /></span>
-        <span><span className="block text-lg font-bold tracking-tight">cloudwise</span><span className="block text-[10px] font-semibold uppercase tracking-[.18em] text-indigo-200/60">cloud intelligence</span></span>
-      </a>
-      <div className="my-16 max-w-xl lg:my-0">
-        <p className="mb-4 text-xs font-bold uppercase tracking-[.2em] text-emerald-200">ABES Cloud Hackathon · Problem 2</p>
-        <h1 className="text-4xl font-semibold leading-tight tracking-[-.04em] sm:text-5xl">Make cloud costs easier to understand.</h1>
-        <p className="mt-5 max-w-lg text-base leading-7 text-indigo-100/65">Compare service models, explore hourly capacity needs, and keep workload scenarios together.</p>
-        <div className="mt-10 grid max-w-lg grid-cols-3 gap-3">
-          {["Cost estimates", "Elasticity", "Saved scenarios"].map((item) => <div key={item} className="rounded-xl border border-white/10 bg-white/[.04] px-3 py-3 text-center text-xs font-medium text-indigo-100/75">{item}</div>)}
+  return (
+    <main className="flex min-h-screen flex-col bg-[#f6f8fc] text-[#17213b] lg:flex-row">
+      <section className="flex flex-1 flex-col justify-between gap-12 px-6 py-8 sm:px-12 lg:max-w-[560px] lg:bg-[#ffffff] lg:px-16 lg:py-10">
+        <a href="/login" className="flex w-fit items-center gap-3" aria-label="CloudWise evaluator sign in">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#6e5af0] text-[#ffffff]">
+            <Cloud size={20} aria-hidden="true" />
+          </span>
+          <span className="flex flex-col">
+            <span className="text-lg font-bold leading-tight tracking-tight">cloudwise</span>
+            <span className="text-[10px] font-semibold uppercase tracking-[.18em] text-[#75809a]">cloud intelligence</span>
+          </span>
+        </a>
+
+        <div className="flex w-full max-w-sm flex-col self-center lg:self-start">
+          <span className="flex w-fit items-center gap-2 rounded-full bg-[#6e5af0]/10 px-3 py-1 text-xs font-semibold text-[#5a46dc]">
+            <ShieldCheck size={14} aria-hidden="true" />
+            Evaluator access
+          </span>
+          <h1 className="mt-5 text-balance text-3xl font-bold tracking-[-.03em]">Evaluator sign in</h1>
+          <p className="mt-2 text-pretty text-sm leading-6 text-[#75809a]">
+            Use the demo credentials provided by the project team.
+          </p>
+
+          <form className="mt-8 flex flex-col gap-5" onSubmit={handleSubmit}>
+            <div className="flex flex-col gap-2">
+              <label htmlFor="username" className="text-sm font-semibold">Username</label>
+              <input
+                id="username"
+                name="username"
+                type="text"
+                autoComplete="username"
+                required
+                maxLength={160}
+                value={username}
+                onChange={(event) => setUsername(event.target.value)}
+                className={inputClass}
+                placeholder="Enter demo username"
+              />
+            </div>
+            <div className="flex flex-col gap-2">
+              <label htmlFor="password" className="text-sm font-semibold">Password</label>
+              <div className="relative">
+                <input
+                  id="password"
+                  name="password"
+                  type={showPassword ? "text" : "password"}
+                  autoComplete="current-password"
+                  required
+                  maxLength={512}
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  className={`${inputClass} pr-12`}
+                  placeholder="Enter demo password"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((visible) => !visible)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  aria-pressed={showPassword}
+                  className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-lg text-[#75809a] transition hover:text-[#17213b] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#6e5af0]"
+                >
+                  {showPassword ? <EyeOff size={17} aria-hidden="true" /> : <Eye size={17} aria-hidden="true" />}
+                </button>
+              </div>
+            </div>
+
+            {error && (
+              <p role="alert" className="rounded-lg border border-[#f5c9c9] bg-[#fdf2f2] px-4 py-3 text-sm leading-6 text-[#b42323]">
+                {error}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              disabled={pending}
+              className="group mt-1 flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#17213b] px-4 text-sm font-semibold text-[#ffffff] transition hover:bg-[#6e5af0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6e5af0] disabled:cursor-wait disabled:opacity-70"
+            >
+              {pending ? "Signing in…" : "Sign in to CloudWise"}
+              {!pending && <ArrowRight size={16} aria-hidden="true" className="transition group-hover:translate-x-0.5" />}
+            </button>
+          </form>
+
+          <p className="mt-6 text-xs leading-5 text-[#75809a]">
+            Demo access only. Do not enter personal or production credentials.
+          </p>
         </div>
-      </div>
-      <p className="hidden text-xs text-indigo-200/40 lg:block">CloudWise · evaluator access</p>
-    </section>
 
-    <section className="relative z-10 flex items-center justify-center">
-      <div className="w-full max-w-[440px] rounded-[28px] border border-white/10 bg-white p-7 text-[#202a44] shadow-2xl shadow-black/20 sm:p-10">
-        <div className="mb-7 grid h-12 w-12 place-items-center rounded-2xl bg-[#f0edff] text-[#7157e8]"><LockKeyhole size={22} /></div>
-        <h2 className="text-2xl font-bold tracking-tight">Evaluator sign in</h2>
-        <p className="mt-2 text-sm leading-6 text-[#78829a]">Use the demo credentials provided by the project team.</p>
+        <p className="text-xs text-[#9aa4b7]">ABES Cloud Hackathon 2026 · Problem 2</p>
+      </section>
 
-        <form className="mt-7 space-y-5" onSubmit={handleSubmit}>
-          <div>
-            <label htmlFor="username" className="mb-2 block text-sm font-semibold">Username</label>
-            <input id="username" name="username" type="text" autoComplete="username" required maxLength={160} value={username} onChange={(event) => setUsername(event.target.value)} className="h-12 w-full rounded-xl border border-[#dfe4ee] bg-[#fbfcff] px-4 text-sm outline-none transition placeholder:text-[#a5adbd] focus:border-[#7862e7] focus:ring-4 focus:ring-[#7862e7]/10" placeholder="Enter demo username" />
-          </div>
-          <div>
-            <label htmlFor="password" className="mb-2 block text-sm font-semibold">Password</label>
-            <div className="relative">
-              <input id="password" name="password" type={showPassword ? "text" : "password"} autoComplete="current-password" required maxLength={512} value={password} onChange={(event) => setPassword(event.target.value)} className="h-12 w-full rounded-xl border border-[#dfe4ee] bg-[#fbfcff] px-4 pr-12 text-sm outline-none transition placeholder:text-[#a5adbd] focus:border-[#7862e7] focus:ring-4 focus:ring-[#7862e7]/10" placeholder="Enter demo password" />
-              <button type="button" onClick={() => setShowPassword((visible) => !visible)} aria-label={showPassword ? "Hide password" : "Show password"} className="absolute inset-y-0 right-0 grid w-12 place-items-center text-[#7b8498] hover:text-[#39445e]">{showPassword ? <EyeOff size={17} /> : <Eye size={17} />}</button>
+      <section className="hidden flex-1 flex-col justify-center gap-10 border-l border-[#e9edf5] px-16 py-10 lg:flex">
+        <div className="flex max-w-xl flex-col gap-4">
+          <p className="text-xs font-bold uppercase tracking-[.2em] text-[#6e5af0]">Cost and elasticity planning</p>
+          <h2 className="text-balance text-4xl font-semibold leading-tight tracking-[-.04em] xl:text-5xl">
+            Make cloud costs easier to understand.
+          </h2>
+          <p className="max-w-lg text-pretty text-base leading-7 text-[#75809a]">
+            Compare service models, explore hourly capacity needs, and keep workload scenarios together.
+          </p>
+        </div>
+
+        <figure className="flex max-w-xl flex-col gap-5 rounded-2xl border border-[#e9edf5] bg-[#ffffff] p-6 shadow-[0_10px_35px_rgba(31,45,89,.05)]">
+          <div className="flex items-start justify-between gap-4">
+            <div className="flex flex-col gap-1">
+              <span className="text-sm font-semibold">Hourly capacity</span>
+              <span className="text-xs text-[#75809a]">Sample workload · 24 hours</span>
+            </div>
+            <div className="flex items-center gap-4 text-xs text-[#75809a]">
+              <span className="flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-sm bg-[#6e5af0]" aria-hidden="true" />
+                Demand
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-sm bg-[#6e5af0]/15" aria-hidden="true" />
+                Provisioned
+              </span>
             </div>
           </div>
-          {error && <p role="alert" className="rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
-          <button type="submit" disabled={pending} className="flex h-12 w-full items-center justify-center rounded-xl bg-[#7157e8] px-4 text-sm font-semibold text-white shadow-lg shadow-[#7157e8]/20 transition hover:bg-[#6046d7] disabled:cursor-wait disabled:opacity-70">{pending ? "Signing in…" : "Sign in to CloudWise"}</button>
-        </form>
-        <p className="mt-6 text-center text-xs leading-5 text-[#8992a5]">Demo access only. Do not enter personal or production credentials.</p>
-      </div>
-    </section>
-  </main>;
+
+          <div className="flex h-44 items-end gap-1" aria-hidden="true">
+            {hourlyDemand.map((demand, hour) => (
+              <div
+                key={hour}
+                className="relative flex flex-1 items-end rounded-t-sm bg-[#6e5af0]/15"
+                style={{ height: `${provisioned[hour]}%` }}
+              >
+                <div
+                  className="login-bar w-full rounded-t-sm bg-[#6e5af0]"
+                  style={{ height: `${(demand / provisioned[hour]) * 100}%`, animationDelay: `${hour * 28}ms` }}
+                />
+              </div>
+            ))}
+          </div>
+
+          <div className="flex justify-between font-mono text-[11px] text-[#9aa4b7]" aria-hidden="true">
+            <span>00:00</span>
+            <span>06:00</span>
+            <span>12:00</span>
+            <span>18:00</span>
+            <span>23:00</span>
+          </div>
+
+          <figcaption className="border-t border-[#e9edf5] pt-4 text-sm leading-6 text-[#75809a]">
+            Capacity scales in 4-hour steps to follow demand, instead of paying for the daily peak around the clock.
+          </figcaption>
+        </figure>
+      </section>
+    </main>
+  );
 }
