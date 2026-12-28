@@ -15,8 +15,9 @@ CloudWise is a Next.js cloud cost and elasticity planner for ABES Cloud Hackatho
 2. Create `.env.local` from `.env.example` and fill in the values. The Neon CLI already populated the local Neon connection values for the linked project.
 3. Configure `DATABASE_URL_UNPOOLED` with the Neon direct connection URL. Prisma uses this variable for application queries and migrations.
 4. Set `ROLL_NUMBER` to the hackathon roll number. `AI_API_KEY` is optional; no AI feature is required for core functionality.
-5. Run `npm run db:generate` and `npm run db:deploy`.
-6. Run `npm run dev`.
+5. Set `DEMO_LOGIN_USERNAME`, `DEMO_LOGIN_PASSWORD`, and a private `DEMO_SESSION_SECRET` (at least 32 characters) for evaluator access. Use private values in `.env.local` and Vercel environment variables. The session lasts 12 hours. `/api/health` remains public for the hackathon check.
+6. Run `npm run db:generate` and `npm run db:deploy`.
+7. Run `npm run dev`.
 
 Never commit `.env.local`. `.env.example` contains variable names and placeholders only.
 
@@ -103,5 +104,8 @@ Deploy from the repository root with the Vercel CLI or a connected Git repositor
 - `NEXT_PUBLIC_APP_URL` — deployed app URL
 - `COMMIT_HASH` — optional fallback commit SHA for CLI deployments not connected to Git; Git-connected Vercel deployments provide `VERCEL_GIT_COMMIT_SHA`
 - `AI_API_KEY` — optional
+- `DEMO_LOGIN_USERNAME` — evaluator demo account username
+- `DEMO_LOGIN_PASSWORD` — evaluator demo account password; keep private
+- `DEMO_SESSION_SECRET` — signing secret for the 12-hour HttpOnly login cookie; keep private
 
 Vercel system environment variables supply the deployment commit SHA to `/api/health` when available. Run `npm run db:deploy` as part of deployment setup so the production Neon database has the committed schema.
